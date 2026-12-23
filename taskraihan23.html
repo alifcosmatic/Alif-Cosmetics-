@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALIF COSMETIC</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+.section {
+  min-height: 250px;
+  padding: 40px 20px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.box {
+  display: inline-block;
+  padding: 20px 30px;
+  background: white;
+  border-radius: 10px;
+}
+.one { background-image: url("mouse.jpg"); }
+.two { background-image: url("hydra.png"); }
+.three { background-image: url("winter.avif"); }
+
+button {
+  padding: 9px 16px;
+  margin: 5px;
+  cursor: pointer;
+  border: none;
+  background: #d63384;
+  color: white;
+  border-radius: 5px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+input {
+  padding: 10px;
+  margin: 7px;
+  width: 80%;
+  max-width: 300px;
+  box-sizing: border-box;
+}
+.product {
+  border-bottom: 1px solid #ddd;
+  padding: 12px;
+}
+#cart {
+  background: white;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 500px;
+  border-radius: 10px;
+}
+#message {
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="section one">
+  <div class="box">
+    <h1>ALIF COSMETIC</h1>
+    <h3 id="slogan">Your Beauty, Our Passion</h3>
+    <p id="welcome">Best Beauty Products in Bangladesh</p>
+
+    <button onclick="changeLanguage('en')">English</button>
+    <button onclick="changeLanguage('bn')">বাংলা</button>
+    <button onclick="changeLanguage('jp')">日本語</button>
+  </div>
+</div>
+
+<div class="section two">
+  <div class="box">
+    <h2 id="productsTitle">OUR PRODUCTS</h2>
+    <div id="products"></div>
+  </div>
+</div>
+
+<div id="cart">
+  <h2 id="cartTitle">Shopping Cart</h2>
+  <div id="cartItems">Your cart is empty.</div>
+  <h3 id="total">Total: 0 TK</h3>
+
+  <h2 id="orderTitle">Order Information</h2>
+
+  <form id="orderForm">
+    <input id="customerName" placeholder="Your Name" required>
+    <br>
+    <input id="phone" type="tel"
+      placeholder="Phone Number"
+      pattern="[0-9+ -]{8,20}" required>
+    <br>
+    <input id="address" placeholder="Your Address" required>
+    <br>
+    <button type="submit" id="orderButton">Place Order</button>
+  </form>
+
+  <p><strong>Payment: Cash on Delivery</strong></p>
+  <p id="message" role="status"></p>
+</div>
+
+<div class="section three">
+  <div class="box">
+    <h2 id="contactTitle">Contact Us</h2>
+    <p>Muradnagar, Cumilla, Bangladesh</p>
+    <p>Owner: 01771736269</p>
+    <p>Manager: 08061482570</p>
+  </div>
+</div>
+
+<script>
+
+// EMAILJS CONFIGURATION
+emailjs.init({
+  publicKey: "leHC459TKQIJC_uSw"
+});
+
+const SERVICE_ID = "service_ow13k7n";
+const TEMPLATE_ID = "template_ebq9dcm";
+
+// PRODUCTS
+const products = [
+  {id:1, name:"PERFUME", price:850},
+  {id:2, name:"LIPSTICK", price:1050},
+  {id:3, name:"FACE CREAM", price:1260},
+  {id:4, name:"FACE WASH", price:2220},
+  {id:5, name:"HAIR OIL", price:3324},
+  {id:6, name:"BODY OIL", price:2345}
+];
+
+let cart = {};
+let language = "en";
+let sending = false;
+
+// LANGUAGES
+const words = {
+  en: {
+    slogan:"Your Beauty, Our Passion",
+    welcome:"Best Beauty Products in Bangladesh",
+    products:"OUR PRODUCTS",
+    add:"Add to Cart",
+    cart:"Shopping Cart",
+    empty:"Your cart is empty.",
+    total:"Total",
+    order:"Order Information",
+    name:"Your Name",
+    phone:"Phone Number",
+    address:"Your Address",
+    button:"Place Order",
+    contact:"Contact Us",
+    success:"Order sent successfully!",
+    missing:"Please add a product to your cart.",
+    sending:"Sending order...",
+    failed:"Order failed. Please try again."
+  },
+  bn: {
+    slogan:"আপনার সৌন্দর্য, আমাদের ভালোবাসা",
+    welcome:"বাংলাদেশের সেরা বিউটি পণ্য",
+    products:"আমাদের পণ্য",
+    add:"কার্টে যোগ করুন",
+    cart:"শপিং কার্ট",
+    empty:"আপনার কার্ট খালি।",
+    total:"মোট দাম",
+    order:"অর্ডারের তথ্য",
+    name:"আপনার নাম",
+    phone:"ফোন নম্বর",
+    address:"আপনার ঠিকানা",
+    button:"অর্ডার করুন",
+    contact:"যোগাযোগ",
+    success:"আপনার অর্ডার সফলভাবে পাঠানো হয়েছে!",
+    missing:"প্রথমে কার্টে পণ্য যোগ করুন।",
+    sending:"অর্ডার পাঠানো হচ্ছে...",
+    failed:"অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন।"
+  },
+  jp: {
+    slogan:"あなたの美しさ、私たちの情熱",
+    welcome:"バングラデシュの美容商品",
+    products:"商品一覧",
+    add:"カートに追加",
+    cart:"ショッピングカート",
+    empty:"カートは空です。",
+    total:"合計金額",
+    order:"注文情報",
+    name:"お名前",
+    phone:"電話番号",
+    address:"住所",
+    button:"注文する",
+    contact:"お問い合わせ",
+    success:"注文が送信されました！",
+    missing:"商品をカートに追加してください。",
+    sending:"注文を送信しています...",
+    failed:"送信できませんでした。もう一度お試しください。"
+  }
+};
+
+// CHANGE LANGUAGE
+function changeLanguage(lang) {
+  language = lang;
+  const w = words[lang];
+
+  document.getElementById("slogan").textContent = w.slogan;
+  document.getElementById("welcome").textContent = w.welcome;
+  document.getElementById("productsTitle").textContent = w.products;
+  document.getElementById("cartTitle").textContent = w.cart;
+  document.getElementById("orderTitle").textContent = w.order;
+  document.getElementById("contactTitle").textContent = w.contact;
+
+  document.getElementById("customerName").placeholder = w.name;
+  document.getElementById("phone").placeholder = w.phone;
+  document.getElementById("address").placeholder = w.address;
+  document.getElementById("orderButton").textContent = w.button;
+
+  showProducts();
+  showCart();
+}
+
+// SHOW PRODUCTS
+function showProducts() {
+  const w = words[language];
+  const container = document.getElementById("products");
+
+  container.innerHTML = "";
+
+  products.forEach(product => {
+    const div = document.createElement("div");
+    div.className = "product";
+
+    const name = document.createElement("p");
+    name.textContent = product.name + " - " + product.price + " TK";
+
+    const button = document.createElement("button");
+    button.textContent = w.add;
+    button.addEventListener("click", () => addToCart(product.id));
+
+    div.append(name, button);
+    container.appendChild(div);
+  });
+}
+
+// ADD TO CART
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  showCart();
+}
+
+// CHANGE QUANTITY
+function changeQuantity(id, amount) {
+  cart[id] += amount;
+
+  if (cart[id] <= 0) {
+    delete cart[id];
+  }
+
+  showCart();
+}
+
+// SHOW CART
+function showCart() {
+  const w = words[language];
+  const container = document.getElementById("cartItems");
+
+  container.innerHTML = "";
+
+  let total = 0;
+  let count = 0;
+
+  products.forEach(product => {
+    const quantity = cart[product.id] || 0;
+
+    if (quantity > 0) {
+      count += quantity;
+      total += product.price * quantity;
+
+      const div = document.createElement("div");
+
+      const name = document.createElement("span");
+      name.textContent =
+        product.name + " - " + product.price + " TK ";
+
+      const minus = document.createElement("button");
+      minus.textContent = "-";
+      minus.addEventListener("click", () =>
+        changeQuantity(product.id, -1)
+      );
+
+      const qty = document.createElement("span");
+      qty.textContent = " " + quantity + " ";
+
+      const plus = document.createElement("button");
+      plus.textContent = "+";
+      plus.addEventListener("click", () =>
+        changeQuantity(product.id, 1)
+      );
+
+      div.append(name, minus, qty, plus);
+      container.appendChild(div);
+    }
+  });
+
+  if (count === 0) {
+    container.textContent = w.empty;
+  }
+
+  document.getElementById("total").textContent =
+    w.total + ": " + total + " TK";
+}
+
+// SEND ORDER THROUGH EMAILJS
+document.getElementById("orderForm")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  if (sending) return;
+
+  const w = words[language];
+  const message = document.getElementById("message");
+  const button = document.getElementById("orderButton");
+
+  if (Object.keys(cart).length === 0) {
+    message.textContent = w.missing;
+    return;
+  }
+
+  if (!this.reportValidity()) return;
+
+  const name =
+    document.getElementById("customerName").value.trim();
+
+  const phone =
+    document.getElementById("phone").value.trim();
+
+  const address =
+    document.getElementById("address").value.trim();
+
+  let total = 0;
+  let orderDetails = "";
+
+  products.forEach(product => {
+    const quantity = cart[product.id] || 0;
+
+    if (quantity > 0) {
+      const subtotal = product.price * quantity;
+      total += subtotal;
+
+      orderDetails +=
+        product.name + " x " + quantity +
+        " = " + subtotal + " TK\n";
+    }
+  });
+
+  const templateParams = {
+    customer_name: name,
+    customer_phone: phone,
+    customer_address: address,
+    order_details: orderDetails,
+    total_price: total
+  };
+
+  sending = true;
+  button.disabled = true;
+  button.textContent = w.sending;
+  message.textContent = w.sending;
+
+  try {
+    await emailjs.send(
+      SERVICE_ID,
+      TEMPLATE_ID,
+      templateParams
+    );
+
+    message.textContent = w.success;
+
+    alert(w.success);
+
+    cart = {};
+    this.reset();
+    showCart();
+
+  } catch (error) {
+    console.error("EmailJS Error:", error);
+
+    message.textContent = w.failed;
+    alert(w.failed);
+
+  } finally {
+    sending = false;
+    button.disabled = false;
+    button.textContent = words[language].button;
+  }
+
+});
+
+// INITIALIZE
+showProducts();
+showCart();
+
+</script>
+
+</body>
+</html>
